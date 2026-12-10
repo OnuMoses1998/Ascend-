@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ascend | Verified Skill Proof & Talent Showcase</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --border: #243049;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand { font-weight: 800; font-size: 1.25rem; color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #0b0f19; border: none; }
+    button.success { background: var(--success); color: #052e16; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
+    main { max-width: 1080px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem;
+      margin: 0.35rem 0 0.85rem;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+    }
+    label { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #1e293b;
+      color: var(--accent);
+    }
+    .badge.approved { background: rgba(16,185,129,0.18); color: var(--success); }
+    .badge.pending { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .badge.rejected { background: rgba(239,68,68,0.18); color: var(--danger); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; background: #1e293b; border-left: 4px solid var(--accent); }
+    .chat-box { height: 280px; overflow-y: auto; background: #0b0f19; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; }
+    .chat-msg { margin-bottom: 0.6rem; padding-bottom: 0.5rem; border-bottom: 1px solid #172033; }
+      .pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ASCEND // Skill Verification</div>
+    <nav>
+      <button onclick="showTab('verify')">Verify Certificate</button>
+      <button onclick="showTab('tracks')">Skill Tracks</button>
+      <button onclick="showTab('showcase')">Talent Showcase</button>
+      <button onclick="showTab('jobs')">Job Board</button>
+      <button onclick="showTab('student')">Student Portal</button>
+      <button onclick="showTab('staff')">Staff / Lead Portal</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="global-msg"></div>
+
+    <!-- VERIFY CERTIFICATE -->
+    <section id="tab-verify" class="panel active">
+      <div class="card">
+        <h2>Verify an Ascend Certificate</h2>
+        <p style="color:var(--muted)">Enter a Certificate ID (e.g., <code>ASC-2026-A1B2C3D4</code>) to inspect verified capstone proof.</p>
+        <input id="verify-id" placeholder="ASC-2026-XXXXXXXX" maxlength="32" />
+        <button class="primary" onclick="verifyCert()">Verify Credential</button>
+      </div>
+      <div id="verify-result"></div>
+    </section>
+
+    <!-- SKILL TRACKS -->
+    <section id="tab-tracks" class="panel">
+      <h2>Skill Tracks & Capstone Standards</h2>
+      <div id="tracks-list" class="grid"></div>
+    </section>
+
+    <!-- TALENT SHOWCASE -->
+    <section id="tab-showcase" class="panel">
+      <h2>Verified Graduating Talent Showcase</h2>
+      <div id="showcase-list" class="grid"></div>
+    </section>
+
+    <!-- JOB BOARD -->
+    <section id="tab-jobs" class="panel">
+      <h2>Hiring Partner Opportunities</h2>
+      <div id="jobs-list"></div>
+    </section>
+
+    <!-- STUDENT PORTAL -->
+    <section id="tab-student" class="panel">
+      <div id="student-auth" class="grid">
+        <div class="card">
+          <h3>Student Login</h3>
+          <label>Email</label>
+          <input id="stu-login-email" type="email" maxlength="160" />
+          <label>Password</label>
+          <input id="stu-login-pass" type="password" maxlength="128" />
+          <button class="primary" onclick="studentLogin()">Sign In</button>
+        </div>
+        <div class="card">
+          <h3>Create Student Account</h3>
+          <label>Full Name (as it should appear on your certificate)</label>
+          <input id="stu-reg-name" maxlength="80" />
+          <label>Email</label>
+          <input id="stu-reg-email" type="email" maxlength="160" />
+          <label>Password (min 8 characters)</label>
+          <input id="stu-reg-pass" type="password" maxlength="128" />
+          <button class="primary" onclick="studentRegister()">Register</button>
+        </div>
+      </div>
+
+      <div id="student-workspace" style="display:none;">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong id="stu-welcome"></strong>
+            <div style="color:var(--muted); font-size:0.9rem;">Submit your completed capstone for Track Lead verification.</div>
+          </div>
+          <button onclick="logout()">Sign Out</button>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Submit Capstone for Review</h3>
+            <label>Cohort &amp; Track</label>
+            <select id="sub-track"></select>
+            <label>Project Title</label>
+            <input id="sub-title" maxlength="120" placeholder="e.g., Decentralized Escrow Protocol" />
+            <label>Live Project or Repository URL (https:// required)</label>
+            <input id="sub-url" type="url" maxlength="300" placeholder="https://github.com/..." />
+            <label>Demo Video URL (optional, https:// required)</label>
+            <input id="sub-video" type="url" maxlength="300" placeholder="https://..." />
+            <label>Architecture & Problem Summary (min 20 chars)</label>
+            <textarea id="sub-summary" rows="4" maxlength="1000"></textarea>
+            <button class="primary" onclick="submitCapstone()">Submit for Review</button>
+          </div>
+
+          <div class="card" id="chat-card">
+            <h3>Cohort Track Chat</h3>
+            <label>Room</label>
+            <select id="chat-track" onchange="loadChat()"></select>
+            <div id="chat-box" class="chat-box"></div>
+            <input id="chat-input" maxlength="500" placeholder="Message your cohort & track lead..." />
+            <button class="primary" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>My Submissions & Certificates</h3>
+          <div id="my-submissions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAFF / TRACK LEAD PORTAL -->
+    <section id="tab-staff" class="panel">
+      <div id="staff-auth" class="grid">
+        <div class="card">
+          <h3>Admin / Track Lead Login</h3>
+          <label>Staff Email</label>
+          <input id="staff-email" type="email" maxlength="160" />
+          <label>Password</label>
+          <input id="staff-pass" type="password" maxlength="128" />
+          <button class="primary" onclick="staffLogin()">Access Dashboard</button>
+        </div>
+        <div class="card">
+          <h3>Activate Tutor Invite</h3>
+          <label>Invite Token</label>
+          <input id="inv-token" maxlength="80" />
+          <label>Your Full Name</label>
+          <input id="inv-name" maxlength="80" />
+          <label>Choose Password (min 10 chars)</label>
+          <input id="inv-pass" type="password" maxlength="128" />
+          <button class="primary" onclick="acceptInvite()">Activate Account</button>
+        </div>
+      </div>
+
+      <div id="staff-workspace" style="display:none;">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong id="staff-welcome"></strong>
+            <span id="staff-role-badge" class="badge"></span>
+          </div>
+          <button onclick="logout()">Sign Out</button>
+        </div>
+
+        <div id="admin-invite-box" class="card" style="display:none;">
+          <h3>Invite a Track Lead (Admin Only)</h3>
+          <div class="grid">
+            <div>
+              <label>Tutor Email</label>
+              <input id="new-tutor-email" type="email" maxlength="160" />
+            </div>
+            <div>
+              <label>Assigned Track</label>
+              <select id="new-tutor-track"></select>
+            </div>
+          </div>
+          <button class="primary" onclick="createInvite()">Generate Invite Token</button>
+          <div id="invite-output" style="margin-top:0.75rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Post Job Opportunity</h3>
+          <div class="grid">
+            <div>
+              <label>Role Title</label>
+              <input id="job-title" maxlength="100" />
+            </div>
+            <div>
+              <label>Company</label>
+              <input id="job-company" maxlength="100" />
+            </div>
+            <div>
+              <label>Track</label>
+              <select id="job-track"></select>
+            </div>
+            <div>
+              <label>Location</label>
+              <input id="job-location" maxlength="80" placeholder="Remote / Lagos / Hybrid" />
+            </div>
+          </div>
+          <label>Application Link (https:// required)</label>
+          <input id="job-url" type="url" maxlength="300" placeholder="https://..." />
+          <label>Role Summary</label>
+          <textarea id="job-desc" rows="2" maxlength="800"></textarea>
+          <button class="primary" onclick="postJob()">Publish Job</button>
+        </div>
+
+        <div id="admin-tools" style="display:none;">
+          <div class="card">
+            <h3>Cohorts &amp; Track Durations (Admin)</h3>
+            <p style="color:var(--muted)">Each cohort has a start date. Tick its tracks and set how many weeks each one runs. Students can submit from the start date until the track ends plus the extra days you allow.</p>
+            <div id="cohorts-admin"></div>
+          </div>
+          <div class="card">
+            <h3>Reset a Student or Tutor Password (Admin)</h3>
+            <label>Account email</label><input id="rp-email" type="email" maxlength="160" />
+            <label>New temporary password (min 8)</label><input id="rp-pass" type="text" maxlength="128" />
+            <button class="primary" onclick="resetPw()">Reset Password</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Manage Job Posts</h3>
+          <div id="jobs-manage"></div>
+        </div>
+
+        <div class="card">
+          <h3>Capstone Review Queue</h3>
+          <div id="review-queue"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Strict XSS escaping for all dynamic user strings
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    // Strict HTTPS validation before rendering clickable anchors
+    function safeHref(url) {
+      try {
+        const parsed = new URL(String(url || '').trim());
+        return parsed.protocol === 'https:' ? parsed.href : '#';
+      } catch {
+        return '#';
+      }
+    }
+
+    let tracksCache = [];
+    let authToken = sessionStorage.getItem('ascend_token') || '';
+    let currentUser = JSON.parse(sessionStorage.getItem('ascend_user') || 'null');
+
+    function notify(msg, isError = false) {
+      const box = document.getElementById('global-msg');
+      box.innerHTML = `<div class="alert" style="border-left-color:${isError ? 'var(--danger)' : 'var(--success)'}">${escapeHTML(msg)}</div>`;
+      setTimeout(() => { box.innerHTML = ''; }, 5000);
+    }
+
+    async function api(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      if (tab === 'tracks') loadTracks();
+      if (tab === 'showcase') loadShowcase();
+      if (tab === 'jobs') loadJobs();
+      if (tab === 'student') syncAuthUI();
+      if (tab === 'staff') syncAuthUI();
+    }
+
+    let chatOn = false, cohortsOpen = [];
+    async function loadTracks() {
+      tracksCache = await api('/api/tracks');
+      try { chatOn = (await api('/api/config')).chat; } catch (e) { chatOn = false; }
+      document.getElementById('chat-card').style.display = chatOn ? 'block' : 'none';
+      cohortsOpen = await api('/api/cohorts').catch(() => []);
+      const wk = {};
+      cohortsOpen.forEach(c => c.tracks.forEach(t => { (wk[t.trackId] = wk[t.trackId] || []).push(`${c.name}: ${t.weeks} weeks`); }));
+      document.getElementById('tracks-list').innerHTML = tracksCache.map(t => `
+        <div class="card">
+          <span class="badge">${escapeHTML(t.lead)}</span>
+          <h3>${escapeHTML(t.name)}</h3>
+          <p style="color:var(--muted)">${escapeHTML(t.description)}</p>
+          <p><strong>Duration:</strong> ${escapeHTML((wk[t.id] || ['Not in an open cohort']).join(' · '))}</p>
+          <ul>${t.deliverables.map(d => `<li>${escapeHTML(d)}</li>`).join('')}</ul>
+        </div>`).join('');
+      const optionsHTML = tracksCache.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</option>`).join('');
+      ['chat-track', 'new-tutor-track', 'job-track'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = optionsHTML; });
+      document.getElementById('sub-track').innerHTML = cohortsOpen.flatMap(c => c.tracks.map(t =>
+        `<option value="${escapeHTML(c.id)}|${escapeHTML(t.trackId)}">${escapeHTML(c.name)} · ${escapeHTML(t.name)} (${t.weeks} weeks, ends ${escapeHTML(t.endDate)})</option>`)).join('') || '<option value="">No open cohort right now</option>';
+    }
+
+    async function verifyCert() {
+      const id = document.getElementById('verify-id').value.trim();
+      const box = document.getElementById('verify-result');
+      if (!id) return notify('Enter a Certificate ID first.', true);
+      try {
+        const cert = await api(`/api/verify/${encodeURIComponent(id)}`);
+        box.innerHTML = `
+          <div class="card">
+            ${cert.revoked ? '<span class="badge rejected">REVOKED: ' + escapeHTML(cert.revokeReason || '') + '</span>' : '<span class="badge approved">VERIFIED CREDENTIAL</span>'}
+            <h3>${escapeHTML(cert.studentName)} — ${escapeHTML(cert.trackName)}</h3>
+            <p><strong>Certificate ID:</strong> ${escapeHTML(cert.certId)}</p>
+            <p><strong>Capstone Project:</strong> ${escapeHTML(cert.projectTitle)}</p>
+            <p class="pre"><strong>Summary:</strong> ${escapeHTML(cert.summary)}</p>
+            <p><strong>Verified By:</strong> ${escapeHTML(cert.approvedBy)} on ${escapeHTML(new Date(cert.issuedAt).toLocaleDateString())}</p>
+            <p><strong>Integrity SHA-256:</strong> <code style="word-break:break-all">${escapeHTML(cert.proofHash)}</code></p>
+            <p>
+              <a href="${escapeHTML(safeHref(cert.projectUrl))}" target="_blank" rel="noopener noreferrer">View Live Capstone</a>
+              ${cert.videoUrl ? ` | <a href="${escapeHTML(safeHref(cert.videoUrl))}" target="_blank" rel="noopener noreferrer">Watch Demo Video</a>` : ''}
+            </p>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="card"><span class="badge rejected">NOT VERIFIED</span><p>${escapeHTML(err.message)}</p></div>`;
+      }
+    }
+
+    async function loadShowcase() {
+      const items = await api('/api/showcase');
+      const box = document.getElementById('showcase-list');
+      if (!items.length) {
+        box.innerHTML = '<div class="card">No featured projects published yet.</div>';
+        return;
+      }
+      box.innerHTML = items.map(s => `
+        <div class="card">
+          <span class="badge approved">${escapeHTML(s.trackName)}</span>
+          <h3>${escapeHTML(s.projectTitle)}</h3>
+          <p><strong>Built by:</strong> ${escapeHTML(s.studentName)} (${escapeHTML(s.certId)})</p>
+          <p class="pre" style="color:var(--muted)">${escapeHTML(s.summary)}</p>
+          <a href="${escapeHTML(safeHref(s.projectUrl))}" target="_blank" rel="noopener noreferrer">Inspect Project</a>
+        </div>
+      `).join('');
+    }
+
+    async function loadJobs() {
+      const jobs = await api('/api/jobs');
+      const box = document.getElementById('jobs-list');
+      if (!jobs.length) {
+        box.innerHTML = '<div class="card">No active openings posted yet.</div>';
+        return;
+      }
+      box.innerHTML = jobs.map(j => `
+        <div class="card">
+          <span class="badge">${escapeHTML(j.location)}</span>
+          <h3>${escapeHTML(j.title)} — ${escapeHTML(j.company)}</h3>
+          <p class="pre">${escapeHTML(j.description)}</p>
+          <a href="${escapeHTML(safeHref(j.applyUrl))}" target="_blank" rel="noopener noreferrer">Apply Externally (HTTPS)</a>
+        </div>
+      `).join('');
+    }
+
+    function saveSession(token, user) {
+      authToken = token;
+      currentUser = user;
+      sessionStorage.setItem('ascend_token', token);
+      sessionStorage.setItem('ascend_user', JSON.stringify(user));
+      syncAuthUI();
+    }
+
+    function logout() {
+      authToken = '';
+      currentUser = null;
+      sessionStorage.removeItem('ascend_token');
+      sessionStorage.removeItem('ascend_user');
+      syncAuthUI();
+      notify('Signed out.');
+    }
+
+    function syncAuthUI() {
+      const isStudent = currentUser && currentUser.role === 'student';
+      document.getElementById('student-auth').style.display = isStudent ? 'none' : 'grid';
+      document.getElementById('student-workspace').style.display = isStudent ? 'block' : 'none';
+      if (isStudent) {
+        document.getElementById('stu-welcome').textContent = `Signed in as ${currentUser.name}`;
+        loadMySubmissions();
+        loadChat();
+      }
+
+      const isStaff = currentUser && (currentUser.role === 'admin' || currentUser.role === 'tutor');
+      document.getElementById('staff-auth').style.display = isStaff ? 'none' : 'grid';
+      document.getElementById('staff-workspace').style.display = isStaff ? 'block' : 'none';
+      if (isStaff) {
+        document.getElementById('staff-welcome').textContent = `${currentUser.name} `;
+        document.getElementById('staff-role-badge').textContent = currentUser.role.toUpperCase();
+        document.getElementById('admin-invite-box').style.display = currentUser.role === 'admin' ? 'block' : 'none';
+        document.getElementById('admin-tools').style.display = currentUser.role === 'admin' ? 'block' : 'none';
+        if (currentUser.role === 'admin') loadCohortsAdmin();
+        loadJobsManage();
+        loadReviewQueue();
+      }
+    }
+
+    async function studentRegister() {
+      try {
+        const res = await api('/api/students/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('stu-reg-name').value,
+            email: document.getElementById('stu-reg-email').value,
+            password: document.getElementById('stu-reg-pass').value
+          })
+        });
+        saveSession(res.token, res.user);
+        notify('Account created!');
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function studentLogin() {
+      try {
+        const res = await api('/api/students/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('stu-login-email').value,
+            password: document.getElementById('stu-login-pass').value
+          })
+        });
+        saveSession(res.token, res.user);
+        notify('Welcome back!');
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function submitCapstone() {
+      try {
+        const [cohortId, trackId] = document.getElementById('sub-track').value.split('|');
+        const res = await api('/api/submissions', {
+          method: 'POST',
+          body: JSON.stringify({
+            cohortId, trackId,
+            projectTitle: document.getElementById('sub-title').value,
+            projectUrl: document.getElementById('sub-url').value,
+            videoUrl: document.getElementById('sub-video').value,
+            summary: document.getElementById('sub-summary').value
+          })
+        });
+        alert(res.message);
+        ['sub-title', 'sub-url', 'sub-video', 'sub-summary'].forEach(id => { document.getElementById(id).value = ''; });
+        loadMySubmissions();
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function loadMySubmissions() {
+      const subs = await api('/api/students/me/submissions');
+      const box = document.getElementById('my-submissions');
+      if (!subs.length) {
+        box.innerHTML = '<p style="color:var(--muted)">No submissions yet.</p>';
+        return;
+      }
+      box.innerHTML = subs.map(s => `
+        <div class="card">
+          <span class="badge ${s.status === 'Approved' ? 'approved' : s.status === 'Needs Revision' ? 'rejected' : 'pending'}">${escapeHTML(s.status)}</span>
+          <h4>${escapeHTML(s.projectTitle)} (${escapeHTML(s.trackName)})</h4>
+          <p style="color:var(--muted)">README code: <code>${escapeHTML(s.subId)}</code></p>
+          ${s.revoked ? '<p style="color:var(--danger)">This certificate was revoked.</p>' : ''}
+          ${s.certId ? `<p><strong>Certificate ID:</strong> <code>${escapeHTML(s.certId)}</code></p>` : ''}
+          ${s.feedback ? `<p style="color:var(--warn)"><strong>Lead Feedback:</strong> ${escapeHTML(s.feedback)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function loadChat() {
+      if (!chatOn) return;
+      const trackId = document.getElementById('chat-track').value;
+      if (!trackId) return;
+      const msgs = await api(`/api/chat/${encodeURIComponent(trackId)}`);
+      const box = document.getElementById('chat-box');
+      box.innerHTML = msgs.map(m => `
+        <div class="chat-msg">
+          <strong>${escapeHTML(m.senderName)}</strong> <span class="badge">${escapeHTML(m.senderRole)}</span>
+          <div>${escapeHTML(m.text)}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChat() {
+      try {
+        const trackId = document.getElementById('chat-track').value;
+        const input = document.getElementById('chat-input');
+        await api(`/api/chat/${encodeURIComponent(trackId)}`, {
+          method: 'POST',
+          body: JSON.stringify({ text: input.value })
+        });
+        input.value = '';
+        loadChat();
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function staffLogin() {
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('staff-email').value,
+            password: document.getElementById('staff-pass').value
+          })
+        });
+        saveSession(res.token, res.user);
+        notify('Staff dashboard unlocked.');
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function createInvite() {
+      try {
+        const res = await api('/api/admin/invites', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('new-tutor-email').value,
+            trackId: document.getElementById('new-tutor-track').value
+          })
+        });
+        document.getElementById('invite-output').innerHTML =
+          `<div class="alert">Share this one-time token with ${escapeHTML(res.email)}: <code>${escapeHTML(res.inviteToken)}</code></div>`;
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function acceptInvite() {
+      try {
+        const res = await api('/api/auth/accept-invite', {
+          method: 'POST',
+          body: JSON.stringify({
+            inviteToken: document.getElementById('inv-token').value,
+            name: document.getElementById('inv-name').value,
+            password: document.getElementById('inv-pass').value
+          })
+        });
+        saveSession(res.token, res.user);
+        notify('Tutor account activated!');
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function postJob() {
+      try {
+        const res = await api('/api/jobs', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('job-title').value,
+            company: document.getElementById('job-company').value,
+            trackId: document.getElementById('job-track').value,
+            location: document.getElementById('job-location').value,
+            applyUrl: document.getElementById('job-url').value,
+            description: document.getElementById('job-desc').value
+          })
+        });
+        notify(res.message);
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function loadReviewQueue() {
+      const subs = await api('/api/dashboard/submissions');
+      const box = document.getElementById('review-queue');
+      if (!subs.length) { box.innerHTML = '<p style="color:var(--muted)">No submissions in your queue.</p>'; return; }
+      const admin = currentUser.role === 'admin';
+      box.innerHTML = subs.map(s => {
+        const id = escapeHTML(s.subId);
+        const open = s.status !== 'Approved';
+        const buttons = open
+          ? `<button class="success" onclick="approveSub('${id}', true)">Approve &amp; Feature</button>
+             <button class="primary" onclick="approveSub('${id}', false)">Approve Only</button>
+             <button class="danger" onclick="rejectSub('${id}')">Request Revision</button>`
+          : `<span>Cert: <code>${escapeHTML(s.certId)}</code></span>
+             <button onclick="act('feature','${id}')">${s.featured ? 'Remove from showcase' : 'Feature'}</button>
+             ${admin ? (s.revoked ? `<button class="primary" onclick="act('restore','${id}')">Restore</button>` : `<button class="danger" onclick="revokeSub('${id}')">Revoke</button>`) : ''}`;
+        return `
+        <div class="card">
+          <span class="badge ${s.status === 'Approved' ? (s.revoked ? 'rejected' : 'approved') : s.status === 'Needs Revision' ? 'rejected' : 'pending'}">${escapeHTML(s.revoked ? 'Revoked' : s.status)}</span>
+          <h4>${escapeHTML(s.projectTitle)} — ${escapeHTML(s.studentName)} (${escapeHTML(s.trackName)}${s.cohortName ? ', ' + escapeHTML(s.cohortName) : ''})</h4>
+          <p class="pre">${escapeHTML(s.summary)}</p>
+          <p style="color:var(--muted)">Ownership check: the README should contain <code>${id}</code></p>
+          <p><a href="${escapeHTML(safeHref(s.projectUrl))}" target="_blank" rel="noopener noreferrer">Open Capstone URL</a></p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem; align-items:center;">${buttons}</div>
+        </div>`;
+      }).join('');
+    }
+
+    async function act(kind, subId, body = {}) {
+      try {
+        const res = await api(`/api/dashboard/${kind}/${encodeURIComponent(subId)}`, { method: 'POST', body: JSON.stringify(body) });
+        notify(res.message); loadReviewQueue();
+      } catch (err) { notify(err.message, true); }
+    }
+    function revokeSub(subId) { const reason = prompt('Reason for revoking (shown publicly on the verify page):'); if (reason !== null) act('revoke', subId, { reason }); }
+
+    function cohortFormHTML(c) {
+      const inc = Object.fromEntries((c.tracks || []).map(t => [t.trackId, t.weeks]));
+      return `<div class="card" data-cid="${escapeHTML(c.id || '')}">
+        <label>Cohort name</label><input class="c-name" maxlength="60" value="${escapeHTML(c.name || '')}" />
+        <label>Start date</label><input class="c-start" type="date" value="${escapeHTML(c.startDate || '')}" />
+        <label>Extra days to submit after a track ends</label><input class="c-grace" type="number" min="0" max="60" value="${c.id ? Number(c.graceDays) || 0 : 7}" />
+        <label><input class="c-open" type="checkbox" style="width:auto" ${c.open !== false ? 'checked' : ''} /> Open to students</label>
+        <p style="color:var(--muted)">Tick each track in this cohort and set its length in weeks:</p>
+        ${tracksCache.map(t => `<div><label><input class="t-on" type="checkbox" style="width:auto" data-t="${escapeHTML(t.id)}" ${inc[t.id] ? 'checked' : ''} /> ${escapeHTML(t.name)}</label>
+          <input class="t-weeks" data-t="${escapeHTML(t.id)}" type="number" min="1" max="52" value="${inc[t.id] || 4}" style="width:90px" /> weeks</div>`).join('')}
+        <button class="primary" onclick="saveCohort(this)">${c.id ? 'Save changes' : 'Create cohort'}</button>
+        ${c.id ? `<button class="danger" onclick="deleteCohort('${escapeHTML(c.id)}')">Delete</button>` : ''}
+      </div>`;
+    }
+    async function loadCohortsAdmin() {
+      const cs = await api('/api/admin/cohorts');
+      document.getElementById('cohorts-admin').innerHTML = cs.map(cohortFormHTML).join('') + '<h4>New cohort</h4>' + cohortFormHTML({});
+    }
+    async function saveCohort(btn) {
+      const row = btn.closest('[data-cid]'), id = row.dataset.cid;
+      const tracks = [...row.querySelectorAll('.t-on')].filter(x => x.checked).map(x => ({ trackId: x.dataset.t, weeks: Number(row.querySelector(`.t-weeks[data-t="${x.dataset.t}"]`).value) }));
+      try {
+        const res = await api(id ? `/api/admin/cohorts/${encodeURIComponent(id)}` : '/api/admin/cohorts', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify({ name: row.querySelector('.c-name').value, startDate: row.querySelector('.c-start').value, graceDays: Number(row.querySelector('.c-grace').value), open: row.querySelector('.c-open').checked, tracks })
+        });
+        notify(res.message); loadCohortsAdmin(); loadTracks();
+      } catch (err) { notify(err.message, true); }
+    }
+    async function deleteCohort(id) {
+      if (!confirm('Delete this cohort?')) return;
+      try { const res = await api(`/api/admin/cohorts/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify(res.message); loadCohortsAdmin(); loadTracks(); }
+      catch (err) { notify(err.message, true); }
+    }
+    async function resetPw() {
+      try {
+        const res = await api('/api/admin/reset-password', { method: 'POST', body: JSON.stringify({ email: document.getElementById('rp-email').value, newPassword: document.getElementById('rp-pass').value }) });
+        notify(res.message); document.getElementById('rp-pass').value = '';
+      } catch (err) { notify(err.message, true); }
+    }
+    async function loadJobsManage() {
+      const jobs = await api('/api/jobs');
+      document.getElementById('jobs-manage').innerHTML = jobs.map(j => `<div style="display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.4rem"><span>${escapeHTML(j.title)} — ${escapeHTML(j.company)}</span><button class="danger" onclick="deleteJob('${escapeHTML(j.id)}')">Delete</button></div>`).join('') || '<p style="color:var(--muted)">No jobs posted.</p>';
+    }
+    async function deleteJob(id) {
+      if (!confirm('Remove this job post?')) return;
+      try { const res = await api(`/api/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify(res.message); loadJobsManage(); }
+      catch (err) { notify(err.message, true); }
+    }
+
+    async function approveSub(subId, featured) {
+      try {
+        const res = await api(`/api/dashboard/approve/${encodeURIComponent(subId)}`, {
+          method: 'POST',
+          body: JSON.stringify({ featured })
+        });
+        notify(`Approved! Certificate ID: ${res.certId}`);
+        loadReviewQueue();
+      } catch (err) { notify(err.message, true); }
+    }
+
+    async function rejectSub(subId) {
+      const feedback = prompt('Enter revision feedback for the student:');
+      if (feedback === null) return;
+      try {
+        const res = await api(`/api/dashboard/reject/${encodeURIComponent(subId)}`, {
+          method: 'POST',
+          body: JSON.stringify({ feedback })
+        });
+        notify(res.message);
+        loadReviewQueue();
+      } catch (err) { notify(err.message, true); }
+    }
+
+    loadTracks().then(syncAuthUI);
+  </script>
+</body>
+</html>
